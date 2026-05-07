@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Викторина: Великая Отечественная война</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@400;700&family=Russo+One&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto Slab', serif;
+            background-color: #1a1a1a;
+            background-image: radial-gradient(circle at center, #2d1a1a 0%, #111 100%);
+            color: #e5e7eb;
+        }
+        h1, h2, h3, .title-font {
+            font-family: 'Russo One', sans-serif;
+        }
+        .btn-option {
+            transition: all 0.2s ease;
+        }
+        .btn-option:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+        }
+        .correct-answer {
+            background-color: #166534 !important; /* Tailwind green-800 */
+            color: white !important;
+            border-color: #22c55e !important; /* Tailwind green-500 */
+        }
+        .wrong-answer {
+            background-color: #991b1b !important; /* Tailwind red-800 */
+            color: white !important;
+            border-color: #ef4444 !important; /* Tailwind red-500 */
+        }
+        .bg-pattern {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M54.627 0l.83.83-5.542 5.542-.83-.83L54.627 0zm-5.542 60l-.83-.83 5.542-5.542.83.83-5.542 5.542zM0 54.627l.83-.83 5.542 5.542-.83.83L0 54.627zM60 5.542l-.83.83-5.542-5.542.83-.83L60 5.542z' fill='%23ffffff' fill-opacity='1' fill-rule='evenodd'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: -1;
+        }
+        /* Анимация появления подсказки */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+    <div class="bg-pattern"></div>
+
+    <div class="max-w-3xl w-full bg-gray-900 bg-opacity-90 rounded-2xl shadow-2xl overflow-hidden border-2 border-red-900/50 relative z-10">
+        
+        <!-- Стартовый экран -->
+        <div id="start-screen" class="p-8 md:p-12 text-center">
+            <div class="mb-6 flex justify-center">
+                <svg class="w-16 h-16 text-yellow-600" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l2.4 7.4h7.6l-6.2 4.5 2.4 7.4-6.2-4.5-6.2 4.5 2.4-7.4-6.2-4.5h7.6z"/></svg>
+            </div>
+            <h1 class="text-3xl md:text-5xl text-yellow-500 mb-6 tracking-wider leading-tight">Великая Отечественная война<br><span class="text-2xl md:text-3xl text-gray-300 block mt-2">1941 - 1945</span></h1>
+            <p class="text-gray-400 mb-8 text-lg md:text-xl">Проверьте свои знания о самом важном периоде в истории нашей страны. Викторина состоит из 24 вопросов.</p>
+            <button onclick="startQuiz()" class="title-font bg-red-700 hover:bg-red-600 text-white text-xl py-4 px-10 rounded-lg shadow-lg uppercase tracking-widest transition-colors duration-300 border-b-4 border-red-900">
+                Начать викторину
+            </button>
+        </div>
+
+        <!-- Экран викторины -->
+        <div id="quiz-screen" class="hidden flex flex-col h-full">
+            <!-- Прогресс бар -->
+            <div class="bg-gray-800 h-2 w-full">
+                <div id="progress-bar" class="bg-red-600 h-2 transition-all duration-300" style="width: 0%"></div>
+            </div>
+            
+            <div class="p-6 md:p-8 flex-grow">
+                <div class="flex justify-between items-center mb-6 text-yellow-600 font-bold">
+                    <span id="question-counter" class="text-lg">Вопрос 1 / 24</span>
+                    <span id="score-display" class="text-lg">Счет: 0</span>
+                </div>
+                
+                <h2 id="question-text" class="text-xl md:text-2xl font-bold mb-4 text-white leading-relaxed">
+                    Текст вопроса
+                </h2>
+                
+                <!-- Блок с подсказкой -->
+                <div class="mb-6">
+                    <button id="hint-btn" onclick="showHint()" class="inline-flex items-center text-yellow-500 hover:text-yellow-400 transition-colors bg-gray-800 hover:bg-gray-700 px-4 py-2 rounded-lg text-sm md:text-base border border-yellow-700/30">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
+                        Нужна подсказка?
+                    </button>
+                    <div id="hint-container" class="hidden mt-3 p-4 bg-gray-800 border-l-4 border-yellow-500 rounded-r-lg text-yellow-200 text-sm md:text-base italic shadow-inner">
+                        <span class="font-bold mr-1">Подсказка:</span> <span id="hint-text">Текст подсказки</span>
+                    </div>
+                </div>
+                
+                <div id="options-container" class="grid grid-cols-1 gap-4">
+                    <!-- Кнопки с ответами генерируются через JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Экран результатов -->
+        <div id="result-screen" class="hidden p-8 md:p-12 text-center">
+            <h2 class="title-font text-4xl text-yellow-500 mb-6">Викторина завершена!</h2>
+            <div class="text-6xl font-bold text-white mb-4"><span id="final-score" class="text-red-500">0</span> / 24</div>
+            <h3 id="result-message" class="text-2xl mb-8 text-gray-300">Сообщение результата</h3>
+            
+            <div class="bg-gray-800 p-6 rounded-lg mb-8 text-left text-gray-400">
+                <p>Мы должны всегда помнить подвиг наших предков, отстоявших мир и свободу в годы Великой Отечественной войны.</p>
+            </div>
+            
+            <button onclick="resetQuiz()" class="title-font bg-gray-700 hover:bg-gray-600 text-white py-3 px-8 rounded-lg transition-colors border-b-4 border-gray-900">
+                Пройти еще раз
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "В какой день началась Великая Отечественная война?",
+                options: ["1 сентября 1939 года", "22 июня 1941 года", "9 мая 1945 года", "2 сентября 1945 года"],
+                answer: 1,
+                hint: "Это было раннее летнее утро, выходной день (воскресенье)."
+            },
+            {
+                question: "Какой город-герой выдержал почти 900-дневную блокаду, но не сдался врагу?",
+                options: ["Сталинград", "Севастополь", "Ленинград", "Киев"],
+                answer: 2,
+                hint: "Этот город стоит на реке Неве, бывшая столица Российской империи."
+            },
+            {
+                question: "Какая битва стала началом коренного перелома в ходе войны?",
+                options: ["Сталинградская битва", "Битва за Москву", "Курская битва", "Берлинская операция"],
+                answer: 0,
+                hint: "Это сражение происходило на берегах Волги, там был пленен фельдмаршал Паулюс."
+            },
+            {
+                question: "Какой советский танк был признан военными экспертами лучшим средним танком Второй мировой войны?",
+                options: ["КВ-1", "ИС-2", "Т-26", "Т-34"],
+                answer: 3,
+                hint: "В названии этого легендарного танка есть число, состоящее из троек и четверок."
+            },
+            {
+                question: "На каком фронте 151-я отдельная стрелковая бригада, сформированная в Костанае, приняла свое первое боевое крещение весной 1942 года?",
+                options: ["Северо-Западный фронт", "Сталинградский фронт", "Ленинградский фронт", "Западный фронт"],
+                answer: 0,
+                hint: "Это направление находилось южнее Ленинграда, в районе Старой Руссы."
+            },
+            {
+                question: "Кто из выдающихся казахстанских летчиков-штурмовиков совершил более 300 боевых вылетов и стал дважды Героем Советского Союза?",
+                options: ["Нуркен Абдиров", "Талгат Бегельдинов", "Сергей Луганский", "Леонид Беда"],
+                answer: 1,
+                hint: "Его именем назван Военный институт Сил воздушной обороны в Актобе."
+            },
+            {
+                question: "Эта юная девушка из Казахстана стала легендарным снайпером 54-й стрелковой бригады и уничтожила около 80 врагов. Как её звали?",
+                options: ["Маншук Маметова", "Хиуаз Доспанова", "Алия Молдагулова", "Роза Багланова"],
+                answer: 2,
+                hint: "Ей посмертно присвоено звание Героя Советского Союза. В Актобе в её честь установлен памятник."
+            },
+            {
+                question: "Из кого преимущественно формировалась 151-я отдельная стрелковая бригада в Костанае в конце 1941 - начале 1942 года?",
+                options: ["Из добровольцев-студентов Москвы", "Из призывников Костанайской и других областей Казахстана", "Из кадровых офицеров Дальнего Востока", "Из моряков Балтийского флота"],
+                answer: 1,
+                hint: "Формирование происходило в суровых зимних условиях в самом Казахстане из местных жителей."
+            },
+            {
+                question: "Единственная летчица-казашка, служившая в легендарном женском полку «ночных ведьм»?",
+                options: ["Маншук Маметова", "Алия Молдагулова", "Хиуаз Доспанова", "Мадина Бегенова"],
+                answer: 2,
+                hint: "Ей было присвоено звание «Халық Қаһарманы» (Народный Герой) уже в независимом Казахстане."
+            },
+            {
+                question: "Как называлась государственная программа, по которой союзники (США и Великобритания) поставляли в СССР боеприпасы, технику и продовольствие?",
+                options: ["План Маршалла", "Барбаросса", "Ленд-лиз", "План Ост"],
+                answer: 2,
+                hint: "Название происходит от английских слов lend (давать взаймы) и lease (сдавать в аренду)."
+            },
+            {
+                question: "Как называлась грандиозная стратегическая операция по освобождению Белоруссии в 1944 году?",
+                options: ["«Багратион»", "«Уран»", "«Тайфун»", "«Кутузов»"],
+                answer: 0,
+                hint: "Операция была названа в честь выдающегося русского полководца, героя Отечественной войны 1812 года."
+            },
+            {
+                question: "Над каким зданием в столице Германии было водружено Знамя Победы?",
+                options: ["Рейхстаг", "Бранденбургские ворота", "Ведомство канцлера", "Берлинская ратуша"],
+                answer: 0,
+                hint: "Это историческое здание немецкого парламента в Берлине."
+            },
+            {
+                question: "Какая прославленная дивизия, сформированная в Алма-Ате, героически обороняла Москву осенью 1941 года у разъезда Дубосеково?",
+                options: ["151-я стрелковая бригада", "316-я стрелковая (Панфиловская) дивизия", "38-я гвардейская дивизия", "100-я Казахская кавалерийская бригада"],
+                answer: 1,
+                hint: "Ей командовал генерал-майор И.В. Панфилов."
+            },
+            {
+                question: "Какая знаменитая дивизия, бравшая Рейхстаг, была создана осенью 1943 года на базе костанайской 151-й стрелковой бригады?",
+                options: ["150-я Идрицкая стрелковая дивизия", "73-я Гвардейская дивизия", "8-я гвардейская армия", "316-я Панфиловская дивизия"],
+                answer: 0,
+                hint: "Именно бойцы этой дивизии (Егоров и Кантария) водрузили Знамя Победы. Полное название — 150-я Идрицко-Берлинская дивизия."
+            },
+            {
+                question: "Какая медаль считалась самой почетной, высшей солдатской наградой на фронте?",
+                options: ["«За боевые заслуги»", "«За отвагу»", "«За взятие Берлина»", "«За оборону Москвы»"],
+                answer: 1,
+                hint: "Она вручалась исключительно за личное мужество в бою. В названии есть слово, синоним храбрости."
+            },
+            {
+                question: "Какие животные массово помогали советским солдатам искать мины, доставлять донесения и вытаскивать раненых с поля боя?",
+                options: ["Лошади", "Голуби", "Собаки", "Верблюды"],
+                answer: 2,
+                hint: "Эти четвероногие друзья человека обладают превосходным нюхом."
+            },
+            {
+                question: "Самый массовый пистолет-пулемет Красной Армии в годы войны (оружие с характерным круглым дисковым магазином)?",
+                options: ["Автомат Калашникова (АК-47)", "Пистолет-пулемет Шпагина (ППШ)", "Винтовка Мосина", "Пистолет Макарова"],
+                answer: 1,
+                hint: "Его название — это аббревиатура из трех букв по фамилии конструктора."
+            },
+            {
+                question: "Кто из героев-казахстанцев, уроженец Костанайской области, повторил подвиг Александра Матросова, закрыв грудью амбразуру вражеского дзота?",
+                options: ["Малик Габдуллин", "Султан Баймагамбетов", "Нуркен Абдиров", "Иван Павлов"],
+                answer: 1,
+                hint: "Этот героический поступок он совершил в июле 1943 года в боях под Ленинградом."
+            },
+            {
+                question: "Легендарный казахстанский летчик, который в боях под Сталинградом направил свой горящий самолет на колонну вражеских танков?",
+                options: ["Нуркен Абдиров", "Леонид Беда", "Сергей Луганский", "Талгат Бегельдинов"],
+                answer: 0,
+                hint: "Он был уроженцем Карагандинской области. Ему посмертно присвоено звание Героя Советского Союза."
+            },
+            {
+                question: "В каком году закончилась Великая Отечественная война?",
+                options: ["1943 год", "1944 год", "1945 год", "1946 год"],
+                answer: 2,
+                hint: "В этом году состоялся первый исторический Парад Победы на Красной площади."
+            },
+            {
+                question: "Легендарный полководец, Герой Советского Союза, о котором написана знаменитая повесть «Волоколамское шоссе».",
+                options: ["Талгат Бегельдинов", "Бауыржан Момышулы", "Рахимжан Кошкарбаев", "Касым Кайсенов"],
+                answer: 1,
+                hint: "Писатель Александр Бек сделал его главным героем своей книги о защитниках Москвы из Панфиловской дивизии."
+            },
+            {
+                question: "Кто из героев-казахстанцев одним из первых водрузил красное знамя на фасаде здания Рейхстага в Берлине (вместе с Григорием Булатовым)?",
+                options: ["Сагадат Нурмагамбетов", "Рахимжан Кошкарбаев", "Талгат Бегельдинов", "Нуркен Абдиров"],
+                answer: 1,
+                hint: "Официально этот подвиг долго не признавали, но позже он получил звание «Халық Қаһарманы» (Народный Герой). В Астане в его честь назван крупный проспект."
+            },
+            {
+                question: "Первая казахская женщина, которой было присвоено звание Героя Советского Союза (посмертно). Отважная пулеметчица, героически погибшая в боях за Невель.",
+                options: ["Алия Молдагулова", "Хиуаз Доспанова", "Маншук Маметова", "Роза Багланова"],
+                answer: 2,
+                hint: "Её специальность на фронте — первый номер пулеметного расчета. Имя Маншук знают в каждом городе Казахстана."
+            },
+            {
+                question: "В каком городе Казахской ССР в конце 1941 года была сформирована 151-я отдельная стрелковая бригада, проявившая массовый героизм на Северо-Западном фронте?",
+                options: ["Алма-Ата", "Караганда", "Кустанай (Костанай)", "Чимкент"],
+                answer: 2,
+                hint: "Этот город находится на севере Казахстана, на реке Тобол."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let isAnswering = false;
+
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const questionCounter = document.getElementById('question-counter');
+        const scoreDisplay = document.getElementById('score-display');
+        const progressBar = document.getElementById('progress-bar');
+        const hintBtn = document.getElementById('hint-btn');
+        const hintContainer = document.getElementById('hint-container');
+        const hintText = document.getElementById('hint-text');
+
+        function startQuiz() {
+            startScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            currentQuestionIndex = 0;
+            score = 0;
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            isAnswering = false;
+            const currentQuestion = questions[currentQuestionIndex];
+            
+            // Сбрасываем и обновляем подсказку
+            hintContainer.classList.add('hidden');
+            hintContainer.classList.remove('animate-fade-in');
+            hintBtn.classList.remove('hidden');
+            hintText.innerText = currentQuestion.hint;
+
+            // Обновляем текст и счетчики
+            questionText.innerText = currentQuestion.question;
+            questionCounter.innerText = `Вопрос ${currentQuestionIndex + 1} / ${questions.length}`;
+            scoreDisplay.innerText = `Счет: ${score}`;
+            
+            // Обновляем прогресс бар
+            const progress = ((currentQuestionIndex) / questions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+
+            // Очищаем старые варианты ответов
+            optionsContainer.innerHTML = '';
+
+            // Создаем новые кнопки
+            currentQuestion.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.innerText = option;
+                button.className = 'btn-option w-full text-left p-4 rounded-xl border border-gray-700 bg-gray-800 hover:bg-gray-700 text-gray-200 text-lg transition-colors';
+                button.onclick = () => selectOption(index, button);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function showHint() {
+            hintBtn.classList.add('hidden');
+            hintContainer.classList.remove('hidden');
+            hintContainer.classList.add('animate-fade-in');
+        }
+
+        function selectOption(selectedIndex, selectedButton) {
+            if (isAnswering) return; // Предотвращаем двойные клики
+            isAnswering = true;
+
+            const currentQuestion = questions[currentQuestionIndex];
+            const isCorrect = selectedIndex === currentQuestion.answer;
+            const allButtons = optionsContainer.querySelectorAll('button');
+
+            // Отключаем все кнопки
+            allButtons.forEach(btn => btn.disabled = true);
+
+            if (isCorrect) {
+                selectedButton.classList.add('correct-answer');
+                score++;
+                scoreDisplay.innerText = `Счет: ${score}`;
+            } else {
+                selectedButton.classList.add('wrong-answer');
+                // Подсвечиваем правильный ответ
+                allButtons[currentQuestion.answer].classList.add('correct-answer');
+            }
+
+            // Переход к следующему вопросу через паузу
+            setTimeout(() => {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < questions.length) {
+                    loadQuestion();
+                } else {
+                    showResults();
+                }
+            }, 1800); // пауза немного увеличена до 1.8с
+        }
+
+        function showResults() {
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            
+            // Обновляем финальный прогресс бар
+            progressBar.style.width = '100%';
+
+            document.getElementById('final-score').innerText = score;
+            const resultMessage = document.getElementById('result-message');
+
+            if (score === questions.length) {
+                resultMessage.innerText = "Идеальный результат! Вы превосходно знаете историю Великой Отечественной войны.";
+                resultMessage.className = "text-2xl mb-8 text-green-400 font-bold";
+            } else if (score >= 18) {
+                resultMessage.innerText = "Отличный результат! У вас глубокие знания о событиях тех великих лет.";
+                resultMessage.className = "text-2xl mb-8 text-green-400";
+            } else if (score >= 12) {
+                resultMessage.innerText = "Хороший результат. Но историю своей страны можно изучить и подробнее.";
+                resultMessage.className = "text-2xl mb-8 text-yellow-400";
+            } else {
+                resultMessage.innerText = "Вам стоит уделить больше внимания изучению истории Великой Отечественной войны. Это важно помнить.";
+                resultMessage.className = "text-2xl mb-8 text-red-400";
+            }
+        }
+
+        function resetQuiz() {
+            resultScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
